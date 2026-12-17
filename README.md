@@ -31,6 +31,10 @@ For example, `poaitran translate -b google -o -v` searches the current
 directory, uses Google Cloud Translation, retranslates existing entries, and
 shows verbose logs. Run `poaitran translate --help` to see all options.
 
+For Azure, set `azure.endpoint`, `azure.key`, and `azure.region` in the
+configuration file. The [Azure Translator REST quickstart](https://learn.microsoft.com/en-us/azure/ai-services/translator/text-translation/quickstart/rest-api)
+explains where to get the key and how to authenticate requests.
+
 ## Google Cloud Translation
 
 Select Google Cloud Translation in `~/.config/poaitran.yml`:
@@ -43,8 +47,9 @@ google:
   location: global
 ```
 
-The client uses Google Application Default Credentials. Set up credentials
-for the account that has access to Cloud Translation, and enable the Cloud
-Translation API for the configured project. The project and location are used
-to build the Translation API v3 parent resource.
+The client uses Google Application Default Credentials. See [Google Cloud
+Translation v3 authentication](https://docs.cloud.google.com/translate/docs/authentication)
+for credential setup. Enable the Cloud Translation API for the configured
+project. The project and location are used to build the Translation API v3
+parent resource.
 
