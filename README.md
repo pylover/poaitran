@@ -10,9 +10,30 @@
 
 GNU gettext *.po file translator using AI
 
+## Command-line usage
+
+Create `~/.config/poaitran.yml` before translating. The CLI reads the selected
+backend and its provider settings from this file.
+
+```text
+poaitran translate [FILENAME] [-C DIRECTORY] [-b {azure,google}] [-o] [-v]
+```
+
+Pass a PO file as `FILENAME` to translate that file. Omit it to search
+recursively for PO files under `LC_MESSAGES` directories. `-C` changes the
+search directory.
+
+- `-b`, `--backend`: use Azure or Google Cloud Translation for this run.
+- `-o`, `--override`: translate entries that already have a translation.
+- `-v`, `--verbose`: show details about the translation run.
+
+For example, `poaitran translate -b google -o -v` searches the current
+directory, uses Google Cloud Translation, retranslates existing entries, and
+shows verbose logs. Run `poaitran translate --help` to see all options.
+
 ## Google Cloud Translation
 
-Select Google Cloud Translation in your configuration file:
+Select Google Cloud Translation in `~/.config/poaitran.yml`:
 
 ```yaml
 backend: google
@@ -21,10 +42,6 @@ google:
   project: your-google-cloud-project-id
   location: global
 ```
-
-You can also select a backend for a single run with
-`poaitran translate --backend google` or `--backend azure`. Pass
-`--override` to translate entries that already have a translation.
 
 The client uses Google Application Default Credentials. Set up credentials
 for the account that has access to Cloud Translation, and enable the Cloud

@@ -117,6 +117,35 @@ msgstr ""
         assert catalog.get('bar').string == 'bar'
 
 
+def test_translatedirectory_nested_i18n_layout(mktmptree, monkeytrans, chdir):
+    pofilecontent = '''
+msgid ""
+msgstr ""
+"Language: ar\\n"
+
+msgid "hello"
+msgstr ""
+'''
+    rootdir = mktmptree({
+        'dobisel': {
+            'i18n': {
+                'fa_IR': {
+                    'LC_MESSAGES': {
+                        'messages.po': pofilecontent
+                    }
+                }
+            }
+        }
+    })
+
+    with chdir(rootdir):
+        translatedirectory(settings)
+        with open('dobisel/i18n/fa_IR/LC_MESSAGES/messages.po') as f:
+            catalog = read_po(f)
+
+    assert catalog.get('hello').string == 'hello'
+
+
 def test_translate_missinglangugae(mktmpfile):
     pofilecontent = '''
 msgid ""

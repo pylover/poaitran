@@ -72,7 +72,7 @@ def translatefile(filename, settings, override=False):
 
 def translatedirectory(settings, override=False):
     patterns = (
-        ('**/LC_MESSAGES/*.po', False),
+        ('**/LC_MESSAGES/*.po', True),
         ('**/i18n/LC_MESSAGES/*/*.po', True),
         ('**/LC_MESSAGES/*/*.po', True),
     )

@@ -17,8 +17,8 @@ class TranslateCommand(easycli.SubCommand):
             nargs='?',
             metavar='FILENAME',
             help='PO file to translate and modify, if not given, it will '
-                 'search recursively for PO files under '
-                 '"i18n/LC_MESSAGES/<lang>/" in the current directory'
+                 'search recursively for PO files under any '
+                 '"LC_MESSAGES" directory in the current directory'
         ),
         easycli.Argument(
             '-C', '--directory',
