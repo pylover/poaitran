@@ -1,4 +1,6 @@
 import glob
+import logging
+import os
 
 from babel import Locale
 from babel.messages.pofile import read_po, write_po
@@ -6,7 +8,11 @@ from babel.messages.pofile import read_po, write_po
 from . import azure
 
 
+logger = logging.getLogger(__name__)
+
+
 def translate(bundle, lang, settings):
+    logger.info('Translating a batch of %d messages into %s', len(bundle), lang)
     request = []
 
     for msg in bundle:
@@ -22,6 +28,7 @@ def translate(bundle, lang, settings):
 
 
 def translatefile(filename, settings):
+    logger.info('Processing PO file: %s', filename)
     bundlesize = settings[settings.backend].bundlesize
     bundle = []
     count = 0
@@ -30,6 +37,7 @@ def translatefile(filename, settings):
         catalog = read_po(f)
 
     locale = Locale.parse(catalog.locale_identifier)
+    logger.info('PO file locale: %s', locale)
 
     def _translate():
         nonlocal bundle, count
@@ -59,5 +67,30 @@ def translatefile(filename, settings):
 
 
 def translatedirectory(settings):
-    for pofile in glob.glob('**/LC_MESSAGES/*.po'):
+    patterns = (
+        '**/i18n/LC_MESSAGES/*/*.po',
+        '**/LC_MESSAGES/*/*.po',
+        '**/LC_MESSAGES/*.po',
+    )
+    logger.info(
+        'Searching recursively for PO files matching %s in %s',
+        ', '.join(patterns), os.getcwd()
+    )
+    pofiles = list(dict.fromkeys(
+        pofile
+        for pattern in patterns
+        for pofile in glob.glob(pattern, recursive=True)
+    ))
+    if not pofiles:
+        logger.info('No PO files found')
+        return
+
+    directories = dict.fromkeys(
+        os.path.dirname(pofile) for pofile in pofiles
+    )
+    for directory in directories:
+        logger.info('Found matching translation directory: %s', directory)
+
+    for pofile in pofiles:
+        logger.info('Found PO file to translate: %s', pofile)
         translatefile(pofile, settings)

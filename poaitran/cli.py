@@ -1,3 +1,5 @@
+import argparse
+import logging
 import os
 
 import easycli
@@ -15,8 +17,8 @@ class TranslateCommand(easycli.SubCommand):
             nargs='?',
             metavar='FILENAME',
             help='PO file to translate and modify, if not given, it will '
-                 'search for the "<lang>/LC_MESSAGES/*.po" file in the '
-                 'current directory and translates all the directory'
+                 'search recursively for PO files under '
+                 '"i18n/LC_MESSAGES/<lang>/" in the current directory'
         ),
         easycli.Argument(
             '-C', '--directory',
@@ -28,9 +30,26 @@ class TranslateCommand(easycli.SubCommand):
             default=settings.openai.model,
             help=f'The OpenAI model to use, default: {settings.openai.model}'
         ),
+        easycli.Argument(
+            '-v', '--verbose',
+            action='store_true',
+            default=argparse.SUPPRESS,
+            help='Show details about the translation run'
+        ),
     ]
 
     def __call__(self, args):
+        if args.verbose:
+            logging.basicConfig(
+                level=logging.INFO,
+                format='%(levelname)s: %(message)s'
+            )
+            logging.info('Using %s backend', settings.backend)
+            logging.info(
+                'Translation bundle size: %s',
+                settings[settings.backend].bundlesize
+            )
+
         if args.filename:
             translator.translatefile(args.filename, settings)
 
@@ -45,6 +64,11 @@ class Main(easycli.Root):
     __completion__ = True
     __arguments__ = [
         easycli.Argument('--version', action='store_true'),
+        easycli.Argument(
+            '-v', '--verbose',
+            action='store_true',
+            help='Show details about the translation run'
+        ),
         TranslateCommand,
     ]
 
