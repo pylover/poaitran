@@ -29,7 +29,7 @@ def translate(bundle, lang, settings):
         msg.string = result
 
 
-def translatefile(filename, settings):
+def translatefile(filename, settings, override=False):
     logger.info('Processing PO file: %s', filename)
     bundlesize = settings[settings.backend].bundlesize
     bundle = []
@@ -52,7 +52,7 @@ def translatefile(filename, settings):
         if not message.id:
             continue
 
-        if message.string.strip():
+        if message.string.strip() and not override:
             continue
 
         print(f'{filename}:{message.lineno} translating: {message.id}')
@@ -68,7 +68,7 @@ def translatefile(filename, settings):
         write_po(f, catalog)
 
 
-def translatedirectory(settings):
+def translatedirectory(settings, override=False):
     patterns = (
         ('**/LC_MESSAGES/*.po', False),
         ('**/i18n/LC_MESSAGES/*/*.po', True),
@@ -96,4 +96,4 @@ def translatedirectory(settings):
 
     for pofile in pofiles:
         logger.info('Found PO file to translate: %s', pofile)
-        translatefile(pofile, settings)
+        translatefile(pofile, settings, override=override)

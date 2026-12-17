@@ -26,10 +26,15 @@ class TranslateCommand(easycli.SubCommand):
             help='Change to this path before starting, default is: `.`'
         ),
         easycli.Argument(
-            '--backend',
+            '-b', '--backend',
             choices=('azure', 'google'),
             default=settings.backend,
             help=f'Translation backend to use, default: {settings.backend}'
+        ),
+        easycli.Argument(
+            '-o', '--override',
+            action='store_true',
+            help='Translate entries that already have a translation'
         ),
         easycli.Argument(
             '-v', '--verbose',
@@ -54,13 +59,15 @@ class TranslateCommand(easycli.SubCommand):
             )
 
         if args.filename:
-            translator.translatefile(args.filename, settings)
+            translator.translatefile(
+                args.filename, settings, override=args.override
+            )
 
         else:
             if args.directory != '.':
                 os.chdir(args.directory)
 
-            translator.translatedirectory(settings)
+            translator.translatedirectory(settings, override=args.override)
 
 
 class Main(easycli.Root):

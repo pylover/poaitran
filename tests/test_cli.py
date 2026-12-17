@@ -53,6 +53,35 @@ msgstr ""
     assert catalog.get('bar').string == 'bar'
 
 
+def test_translatefile_override(cliapp, mktmpfile, bddcli_bootpatch):
+    pofilecontent = '''
+msgid ""
+msgstr ""
+"Language: ar\\n"
+
+msgid "foo"
+msgstr "FOO"
+
+msgid "bar"
+msgstr ""
+
+'''
+    pofile = mktmpfile(pofilecontent, 'foo.po')
+    patchcode = (
+        'import poaitran\n'
+        'poaitran.azure.translate = lambda messages, lang: messages\n'
+    )
+
+    with bddcli_bootpatch(patchcode), cliapp(
+        ['translate', '--override', pofile]
+    ):
+        assert status == 0
+        assert stdout == (
+            f'{pofile}:6 translating: foo\n'
+            f'{pofile}:9 translating: bar\n'
+        )
+
+
 def test_translatedirectory(cliapp, mktmptree, bddcli_bootpatch):
     pofilecontent = '''
 msgid ""

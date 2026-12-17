@@ -30,6 +30,28 @@ msgstr ""
     assert catalog.get('bar').string == 'bar'
 
 
+def test_translatefile_override(mktmpfile, monkeytrans):
+    pofilecontent = '''
+msgid ""
+msgstr ""
+"Language: ar\\n"
+
+msgid "foo"
+msgstr "FOO"
+
+msgid "bar"
+msgstr ""
+'''
+    pofile = mktmpfile(pofilecontent, 'foo.po')
+    translatefile(pofile, settings, override=True)
+
+    with open(pofile, 'r', encoding='utf-8') as f:
+        catalog = read_po(f)
+
+    assert catalog.get('foo').string == 'foo'
+    assert catalog.get('bar').string == 'bar'
+
+
 def test_translatefile_bundlesize(mktmpfile, monkeytrans):
     pofilecontent = '''
 msgid ""
