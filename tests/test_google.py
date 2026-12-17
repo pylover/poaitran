@@ -6,13 +6,17 @@ from poaitran import google
 from poaitran.settings import settings
 
 
-def _set_google_settings(monkeypatch, project='test-project', location='global'):
+def _set_google_settings(
+    monkeypatch, project='test-project', location='global'
+):
     monkeypatch.setitem(settings.google, 'project', project)
     monkeypatch.setitem(settings.google, 'location', location)
 
 
 def test_google_translate(monkeypatch):
-    _set_google_settings(monkeypatch, project='project-123', location='us-central1')
+    _set_google_settings(
+        monkeypatch, project='project-123', location='us-central1'
+    )
     request = {}
 
     class FakeClient:

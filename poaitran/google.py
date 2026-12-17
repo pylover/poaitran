@@ -37,4 +37,6 @@ def translate(messages, lang):
             f'{len(messages)} messages'
         )
 
-    return [translation.translated_text for translation in response.translations]
+    return [
+        translation.translated_text for translation in response.translations
+    ]

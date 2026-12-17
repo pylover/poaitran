@@ -12,7 +12,9 @@ logger = logging.getLogger(__name__)
 
 
 def translate(bundle, lang, settings):
-    logger.info('Translating a batch of %d messages into %s', len(bundle), lang)
+    logger.info(
+        'Translating a batch of %d messages into %s', len(bundle), lang
+    )
     request = []
 
     for msg in bundle:

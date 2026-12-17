@@ -80,7 +80,9 @@ def test_translate_requires_region(monkeypatch):
 def test_translate_reports_invalid_json(monkeypatch):
     _set_azure_settings(monkeypatch)
     monkeypatch.setattr(
-        azure.requests, 'post', lambda *args, **kwargs: FakeResponse(ValueError())
+        azure.requests,
+        'post',
+        lambda *args, **kwargs: FakeResponse(ValueError()),
     )
 
     with pytest.raises(ValueError, match='invalid JSON response'):
@@ -122,7 +124,9 @@ def test_translate_rejects_api_error_payload(monkeypatch):
     ([{'translations': ['not an object']}], 'invalid translation'),
     ([{'translations': [{}]}], 'invalid translated text'),
 ])
-def test_translate_rejects_malformed_translation(monkeypatch, payload, message):
+def test_translate_rejects_malformed_translation(
+    monkeypatch, payload, message
+):
     _set_azure_settings(monkeypatch)
     monkeypatch.setattr(
         azure.requests, 'post',
