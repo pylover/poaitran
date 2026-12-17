@@ -1,8 +1,10 @@
 import pytest
 from babel import UnknownLocaleError
+from babel.messages.catalog import Message
 from babel.messages.pofile import read_po
 
 from poaitran import translatefile, translatedirectory
+from poaitran.translator import translate as translate_bundle
 from poaitran.settings import settings
 
 
@@ -118,3 +120,28 @@ msgstr ""
 
     assert e.exconly() == \
         'babel.core.UnknownLocaleError: unknown locale \'xx_YY\''
+
+
+def test_translate_google_backend(monkeypatch):
+    monkeypatch.setitem(settings, 'backend', 'google')
+    monkeypatch.setattr(
+        'poaitran.translator.google.translate',
+        lambda messages, lang: [f'{lang}: {messages[0]}']
+    )
+    message = Message('hello')
+
+    translate_bundle([message], 'fr', settings)
+
+    assert message.string == 'fr: hello'
+
+
+def test_translate_unsupported_backend(monkeypatch):
+    monkeypatch.setitem(settings, 'backend', 'unsupported')
+
+    with pytest.raises(NotImplementedError, match='unsupported'):
+        translate_bundle([], 'fr', settings)
+
+
+def test_translatedirectory_no_pofiles(chdir, tmp_path):
+    with chdir(tmp_path):
+        translatedirectory(settings)

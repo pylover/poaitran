@@ -6,10 +6,6 @@ import snam
 
 DEFAULT_SETTINGS = '''
 
-openai:
-  bundlesize: 100
-  model: gpt-5.5
-
 azure:
   bundlesize: 100
   apiversion: 3.0
@@ -17,6 +13,11 @@ azure:
   endpoint:
   key:
   region:
+
+google:
+  bundlesize: 100
+  project:
+  location: global
 
 backend: azure
 '''

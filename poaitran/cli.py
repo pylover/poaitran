@@ -26,9 +26,10 @@ class TranslateCommand(easycli.SubCommand):
             help='Change to this path before starting, default is: `.`'
         ),
         easycli.Argument(
-            '--openai-model',
-            default=settings.openai.model,
-            help=f'The OpenAI model to use, default: {settings.openai.model}'
+            '--backend',
+            choices=('azure', 'google'),
+            default=settings.backend,
+            help=f'Translation backend to use, default: {settings.backend}'
         ),
         easycli.Argument(
             '-v', '--verbose',
@@ -39,6 +40,8 @@ class TranslateCommand(easycli.SubCommand):
     ]
 
     def __call__(self, args):
+        settings.backend = args.backend
+
         if args.verbose:
             logging.basicConfig(
                 level=logging.INFO,

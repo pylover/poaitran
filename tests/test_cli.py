@@ -39,8 +39,10 @@ msgstr ""
         'translate = lambda m, l: m\n' \
         'poaitran.azure.translate = translate\n'
 
-    with bddcli_bootpatch(patchcode), cliapp(['translate', pofile]):
-        assert stderr == ''
+    with bddcli_bootpatch(patchcode), cliapp(
+        ['translate', '--verbose', pofile]
+    ):
+        assert stderr
         assert status == 0
         assert stdout == f'{pofile}:9 translating: bar\n'
 

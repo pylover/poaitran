@@ -5,7 +5,7 @@ import os
 from babel import Locale
 from babel.messages.pofile import read_po, write_po
 
-from . import azure
+from . import azure, google
 
 
 logger = logging.getLogger(__name__)
@@ -20,6 +20,8 @@ def translate(bundle, lang, settings):
 
     if settings.backend == 'azure':
         response = azure.translate(request, lang)
+    elif settings.backend == 'google':
+        response = google.translate(request, lang)
     else:
         raise NotImplementedError(settings.backend)
 
@@ -68,19 +70,20 @@ def translatefile(filename, settings):
 
 def translatedirectory(settings):
     patterns = (
-        '**/i18n/LC_MESSAGES/*/*.po',
-        '**/LC_MESSAGES/*/*.po',
-        '**/LC_MESSAGES/*.po',
+        ('**/LC_MESSAGES/*.po', False),
+        ('**/i18n/LC_MESSAGES/*/*.po', True),
+        ('**/LC_MESSAGES/*/*.po', True),
     )
     logger.info(
         'Searching recursively for PO files matching %s in %s',
-        ', '.join(patterns), os.getcwd()
+        ', '.join(pattern for pattern, _ in patterns), os.getcwd()
     )
     pofiles = list(dict.fromkeys(
         pofile
-        for pattern in patterns
-        for pofile in glob.glob(pattern, recursive=True)
+        for pattern, recursive in patterns
+        for pofile in glob.glob(pattern, recursive=recursive)
     ))
+    pofiles.sort(reverse=True)
     if not pofiles:
         logger.info('No PO files found')
         return
